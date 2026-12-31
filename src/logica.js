@@ -232,3 +232,49 @@ export const CARAS = [
   { t: 'Las cinco torres', txt: 'Tus hechizos no le hacen daño. Nadie le ha ganado en solitario. Rompe caras para encender las torres y <b>llámalas a las cinco</b>: a ellas no puede hacer que te olviden.', meta: 5, largo: [2, 2], junto: 3, dura: 11, nace: 1.2, borra: 3, carga: 3 }];
 export const seriesDe = (n) => { const r = []; while (r.length < n) { const k = HZ[azar(3)]; if (k !== r[r.length - 1]) r.push(k); } return r; };
 export const vecinas5 = (i) => DIR.map(([dx, dy]) => [i % CAN + dx, Math.floor(i / CAN) + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < CAN && y < CAN).map(([x, y]) => y * CAN + x);
+
+// ---------- Pantalla 6. Las nueve runas del muro, en su orden, y las letras que ocultan ----------
+export const NOMBRE = 'LUMBREINA';
+// Cada enigma aclara dos runas. Las tres últimas se deducen leyendo
+export const ACLARA = { polillas: [0, 4], barca: [1, 5], espejos: [2, 3] };
+
+// ---------- Enigma 1: las seis polillas. Una por fila, por columna y por color, sin tocarse ----------
+export const PN = 6;
+const PERM6 = []; (function sig(p) { if (p.length === PN) { PERM6.push(p); return; } for (let x = 0; x < PN; x++) if (!p.includes(x) && (!p.length || Math.abs(p[p.length - 1] - x) > 1)) sig([...p, x]); })([]);
+export const polillasDe = (reg) => PERM6.filter((p) => new Set(p.map((x, y) => reg[y * PN + x])).size === PN);
+const chocanP = (reg, a, b) => { const ax = a % PN, ay = Math.floor(a / PN), bx = b % PN, by = Math.floor(b / PN); return a !== b && (ax === bx || ay === by || reg[a] === reg[b] || (Math.abs(ax - bx) < 2 && Math.abs(ay - by) < 2)); };
+export const chocan = chocanP;
+const gruposP = (reg) => Array.from({ length: PN * 3 }, (_, k) => reg.map((_, i) => i).filter((i) => (k < PN ? Math.floor(i / PN) === k : k < PN * 2 ? i % PN === k - PN : reg[i] === k - PN * 2)));
+// Un paso seguro: una casilla que se descarta porque dejaría sin sitio a una fila, columna o color; o la única que queda
+export function pasoPolillas(reg, puestas, fuera) { const gs = gruposP(reg), vale = (i) => !puestas.includes(i) && !fuera.has(i) && !puestas.some((p) => chocanP(reg, i, p)); for (const [k, g] of gs.entries()) { if (g.some((i) => puestas.includes(i))) continue; const l = g.filter(vale); if (l.length === 1) return { pon: l[0], k }; if (!l.length) return null; } for (let i = 0; i < PN * PN; i++) { if (!vale(i)) continue; const k = gs.findIndex((g) => !g.includes(i) && !g.some((j) => puestas.includes(j)) && !g.some((j) => vale(j) && !chocanP(reg, i, j))); if (k >= 0) return { quita: i, k }; } return null; }
+export function deducePolillas(reg) { const p = [], f = new Set(); for (;;) { if (p.length === PN) return p.sort((a, b) => a - b); const s = pasoPolillas(reg, p, f); if (!s) return null; if (s.pon !== undefined) p.push(s.pon); else f.add(s.quita); } }
+export function nuevoPolillas() { for (;;) { const p = PERM6[azar(PERM6.length)], reg = Array(PN * PN).fill(-1); p.forEach((x, y) => { reg[y * PN + x] = y; }); const peso = p.map(() => 0.3 + Math.random()); while (reg.includes(-1)) { const l = []; reg.forEach((r, i) => { if (r >= 0) return; for (const j of vecinas6(i)) if (reg[j] >= 0) l.push([i, reg[j]]); }); const [i, r] = l[azar(l.length)]; if (Math.random() < peso[r]) reg[i] = r; } if (polillasDe(reg).length === 1 && deducePolillas(reg)) return { reg, sol: p.map((x, y) => y * PN + x) }; } }
+function vecinas6(i) { const x = i % PN, y = Math.floor(i / PN), r = []; if (x) r.push(i - 1); if (x < PN - 1) r.push(i + 1); if (y) r.push(i - PN); if (y < PN - 1) r.push(i + PN); return r; }
+
+// ---------- Enigma 2: la barca del Cidacos. Cinco animales, dos por viaje, y parejas que reñido si las dejas solas ----------
+// e: [máscara de los que siguen en la orilla de salida, orilla de la barca (0 salida, 1 llegada)]
+export const TODOS = 31, reñido = (par, m) => par.find(([a, b]) => m >> a & 1 && m >> b & 1);
+export const cruzaBarca = (par, [m, s], van) => { const n = m ^ van; return reñido(par, s ? TODOS ^ n : n) ? null : [n, 1 - s]; };
+const GRUPOS = Array.from({ length: 32 }, (_, m) => m).filter((m) => [0, 1, 2, 3, 4].filter((i) => m >> i & 1).length <= 2);
+export function resuelveBarca(par, ini = [TODOS, 0]) { const v = new Map([[ini.join(), null]]); let q = [ini]; while (q.length) { const s = []; for (const e of q) { if (!e[0] && e[1]) { const h = []; let k = e.join(); while (v.get(k)) { const [a, g] = v.get(k); h.push(g); k = a; } return h.reverse(); } const aqui = e[1] ? TODOS ^ e[0] : e[0]; for (const g of GRUPOS) { if ((g & aqui) !== g) continue; const n = cruzaBarca(par, e, g); if (n && !v.has(n.join())) { v.set(n.join(), [e.join(), g]); s.push(n); } } } q = s; } return null; }
+export function nuevoBarca() { const t = []; for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) t.push([a, b]); for (;;) { const par = baraja(t).slice(0, 4 + azar(3)), s = resuelveBarca(par), sal = GRUPOS.filter((g) => g && !reñido(par, TODOS ^ g)).length; if (s && s.length >= 7 && sal <= 4) return { par, min: s.length }; } }
+
+// ---------- Enigma 3: el rayo del alba. Girar espejos para que la luz pase por las cuatro velas ----------
+export const EN = 5; // espejos: 1 es «/», 2 es «\»
+export function rayo(esp, fila) { let x = 0, y = fila, dx = 1, dy = 0; const c = []; while (x >= 0 && y >= 0 && x < EN && y < EN && c.length < 200) { const i = y * EN + x; c.push(i); const m = esp[i]; if (m === 1) [dx, dy] = [-dy, -dx]; else if (m === 2) [dx, dy] = [dy, dx]; x += dx; y += dy; } return { c, sale: [x, y] }; }
+export function resuelveEspejos(esp, fila, velas) { const l = esp.map((m, i) => (m ? i : -1)).filter((i) => i >= 0); let me = null; for (let k = 0; k < 1 << l.length; k++) { const g = l.filter((_, j) => k >> j & 1); if (me && g.length >= me.length) continue; const e = [...esp]; g.forEach((i) => { e[i] = 3 - e[i]; }); const { c } = rayo(e, fila); if (velas.every((v) => c.includes(v))) me = g; } return me; }
+export function nuevoEspejos() { for (;;) { const fila = azar(EN), sol = Array(EN * EN).fill(0); baraja(sol.map((_, i) => i)).slice(0, 8).forEach((i) => { sol[i] = 1 + azar(2); }); const { c } = rayo(sol, fila), toc = new Set(c.filter((i) => sol[i])), lib = [...new Set(c.filter((i) => !sol[i]))]; if (toc.size < 5 || lib.length < 6) continue; const velas = [lib[lib.length - 1], ...baraja(lib.slice(1, -1)).slice(0, 3)], ini = sol.map((m) => (m && azar(2) ? 3 - m : m)), d = rayo(ini, fila).c; if (velas.filter((v) => d.includes(v)).length > 1) continue; const s = resuelveEspejos(ini, fila, velas); if (s && s.length >= 3) return { fila, ini, velas, min: s.length }; } }
+
+// ---------- El toque del alba: notas de una melodía propia. Cada carril es un hechizo ----------
+// Partitura: «altura:tiempos», con «+» para dos a la vez y «-» para un silencio. l: notas graves, medias y agudas
+const TEMA = 'd1 f1 a2 g1 f1 d2 f1 a1 c2 a1 g1 f2', VUELTA = 'd1 f1 g1 a1 c2 a2 g1 a1 f1 g1 d2 -1 a1';
+const VIVO = 'd1 f1 a1 a1 g1 f1 d1 f1 a+d2 g.5 a.5 c1 a1 g1 f+c2 d.5 f.5 g1 a1 c1 a.5 g.5 f1 d+a2';
+const NOMBRE6 = 'd1 f.5 g.5 a+d2 c1 a.5 g.5 f+c2 g.5 a.5 c1 a1 f1 d+a2 f.5 g.5 a.5 c.5 a+d1 f+c1 d1 f1 a+d2';
+const ALTO = { d: 293.66, f: 349.23, g: 392, a: 440, c: 523.25 }, CARRIL = { d: 0, f: 0, g: 1, a: 1, c: 2 };
+const partitura = (s, ppm, vuelta) => { const b = 60 / ppm, r = []; let t = 0, ant = -1, n = 0; for (const x of s.split(' ')) { const [, q, d] = x.match(/^([a-g+-]+?)([\d.]+)$/); if (q !== '-') { const l = q.split('+'), usados = []; for (const h of l) { let c = CARRIL[h]; if (l.length === 1 && c === ant && n >= 1) c = (c + 1 + (r.length + vuelta) % 2) % 3; while (usados.includes(c)) c = (c + 1) % 3; usados.push(c); r.push({ t, c, f: ALTO[h] }); } n = usados[0] === ant ? n + 1 : 0; ant = usados[0]; } t += d * b; } return { notas: r, dura: t }; };
+const enlaza = (l, ppm) => { let t = 0; const r = []; l.forEach((s, k) => { const p = partitura(s, ppm, k); p.notas.forEach((n) => r.push({ ...n, t: n.t + t })); t += p.dura; }); return r; };
+export const ALBAS = [
+  { t: 'La primera campana', txt: 'Hay que despertar a las campanas. Los signos bajan hacia tres aros. Toca cada hechizo <b>justo cuando su signo llega al aro</b>. Si fallas mucho, pierdes una vida.', notas: enlaza([TEMA, VUELTA], 84), viaje: 2.3 },
+  { t: 'Las cinco torres', txt: 'Las cinco torres se suman al toque. Va más deprisa y a veces bajan <b>dos signos a la vez</b>: usa los dos pulgares.', notas: enlaza([VIVO, TEMA, VIVO], 104), viaje: 2 },
+  { t: 'Su canción', txt: 'Esta es la canción de la sexta torre. Nadie la ha tocado en cien años. Cada tramo enciende <b>una runa</b> en el cielo. Que se oiga hasta en el río.', notas: enlaza([NOMBRE6, VIVO, NOMBRE6], 116), viaje: 1.8 }];
+for (const r of ALBAS) r.meta = Math.ceil(r.notas.length * 0.6);

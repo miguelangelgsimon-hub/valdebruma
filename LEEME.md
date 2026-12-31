@@ -1,4 +1,4 @@
-# Valdebruma, prototipo de cinco pantallas
+# Valdebruma, las seis pantallas
 
 `Valdebruma.html` es el juego completo en un solo archivo. Es para móvil y funciona sin conexión. En ordenador se puede ver, con un aviso.
 
@@ -7,7 +7,7 @@
 - `node scripts/01_modelos.mjs <carpeta Assets de KayKit>`: solo si cambian los modelos (el resultado ya está en `recursos/modelos.json`).
 - `node scripts/01b_manos.mjs`: solo si cambia la pose de las manos.
 - `node scripts/02_construye.mjs`: genera `Valdebruma.html`.
-- `node scripts/03_prueba.mjs logica`, `partida` (pantalla 1), `portal` (pantalla 2), `catedral` (pantalla 3) y `mercadal` (pantalla 4) y `circo` (pantalla 5). Con `dif` al final, las dos últimas miden la dificultad de su prueba de acción. Todas menos `logica` necesitan Playwright (variable `PLAYWRIGHT` con su ruta). `cortes` comprueba que cerrar el juego en mal momento no deja la partida atascada.
+- `node scripts/03_prueba.mjs logica`, `partida` (pantalla 1), `portal` (pantalla 2), `catedral` (pantalla 3) y `mercadal` (pantalla 4) `circo` (pantalla 5) y `calahorra` (pantalla 6 y final). Con `dif` al final, las tres últimas miden la dificultad de su prueba de acción. Todas menos `logica` necesitan Playwright (variable `PLAYWRIGHT` con su ruta). `cortes` comprueba que cerrar el juego en mal momento no deja la partida atascada.
 
 ## Publicar
 - `node scripts/04_web.mjs` copia el juego a `web/` con icono, manifiesto y uso sin conexión (`iconos` al final los vuelve a dibujar).
@@ -32,14 +32,16 @@ Del Mercadal de Calahorra se toma un dato real: el paseo está sobre el antiguo 
 
 Del circo romano se toman dos datos reales: que estuvo donde hoy está el paseo y que se conserva un canal de desagüe ([Ayuntamiento de Calahorra, material didáctico](https://calahorra.es/wp-content/uploads/3.Historia-Antigua-Ninos-Calahorra.pdf); consultado solo a través del resumen del buscador). La arena, las gradas, la tribuna, el mosaico y la Puerta del Triunfo son inventados: del circo real quedan pocos restos. Que el canal llegue a la catedral también es ficción.
 
+De la catedral de Calahorra se toma un dato real: está en el Arrabal, junto al río Cidacos y fuera del antiguo recinto amurallado ([Ayuntamiento de Calahorra, ficha de la catedral](https://calahorra.es/wp-content/uploads/2021/11/FICHA-DE-LA-CATEDRAL.pdf); consultado solo a través del resumen del buscador). La fachada se inspira en que la real es del siglo XVIII, entre barroca y neoclásica ([Guía Repsol](https://www.guiarepsol.com/es/fichas/monumento/catedral-de-santa-maria-76716/), también por el resumen), pero está dibujada sin copiarla. La plaza, las runas, las campanas y la sexta torre son inventadas.
+
 ## Tutorial
 Sale en la primera partida, después de elegir torre. Se aprende haciendo: mirar, andar, dibujar una línea y un círculo; después, tres avisos. Se puede saltar y repetir desde el grimorio. Los pasos están en `src/tutorial.js`.
 
 ## Historia y repetición
-Los veinte hilos de memoria, las medallas y los puntos de cada una están en `src/historia.js`. No hay premios al azar, rachas diarias, avisos ni límites de tiempo para volver.
+Los veinticuatro hilos de memoria, las medallas y los puntos de cada una están en `src/historia.js`. No hay premios al azar, rachas diarias, avisos ni límites de tiempo para volver.
 
 ## Hechizos como llaves
-Centella enciende y rompe, Égida protege y aparta la bruma, Escarcha duerme el agua y la piedra. Los obstáculos y los cerrojos están en `VELOS` (`src/main.js`) y su aspecto en `src/velos.js`. La escalera del campanario pide dos hechizos seguidos: Escarcha y después Centella. La jaula del Tejebruma, otros dos: Égida y después Centella. La tribuna del Olvido, los tres: Escarcha, Égida y Centella.
+Centella enciende y rompe, Égida protege y aparta la bruma, Escarcha duerme el agua y la piedra. Los obstáculos y los cerrojos están en `VELOS` (`src/main.js`) y su aspecto en `src/velos.js`. La escalera del campanario pide dos hechizos seguidos: Escarcha y después Centella. La jaula del Tejebruma, otros dos: Égida y después Centella. La tribuna del Olvido, los tres: Escarcha, Égida y Centella. Las campanas de Calahorra piden los mismos tres, y la última puerta, Escarcha, Centella y Égida.
 
 ## Dificultad del campanario (pantalla 3)
 Las rondas están en `RONDAS` (`src/logica.js`). Cada caída ralentiza la prueba un 8 %, hasta tres veces. La prueba `catedral` comprueba que sin hacer nada se pierde y que con un gesto cada 0,65 s se gana.
@@ -49,3 +51,8 @@ Los vuelos están en `VUELOS` (`src/logica.js`). Cada caída lo ralentiza un 8 %
 
 ## Dificultad del combate con el Olvido (pantalla 5)
 Los asaltos están en `CARAS` (`src/logica.js`). Cada caída lo ralentiza un 8 %, hasta tres veces, y un signo equivocado bloquea la varita un segundo. Medido con un jugador automático que recuerda siempre los signos, 12 intentos por asalto: con un gesto cada 1,1 s o cada 1,4 s, y un 15 % o un 20 % de despistes, gana todos; con uno cada 1,8 s y un 10 % de despistes, 11, 10 y 8 de 12. Lanzando signos al azar cada 0,5 s gana 12, 2 y 8 de 12.
+
+## La pantalla 6
+Las nueve runas son las del muro de la pantalla 1, en el mismo orden: `NOMBRE` en `src/logica.js`. Cada enigma aclara dos letras (`ACLARA`) y las tres últimas se deducen con dos pistas.
+
+El toque del alba usa el reloj del juego y no el del sonido, así que se puede jugar sin oír nada. Las melodías son propias y están escritas en `ALBAS`. Medido con un jugador automático, 5 vidas y 12 intentos por toque: con un desvío típico de 0,15 s y un 10 % de signos perdidos gana todos; con 0,2 s, 10, 12 y 10 de 12; pulsando al azar, ninguno.

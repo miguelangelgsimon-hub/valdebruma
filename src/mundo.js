@@ -15,8 +15,8 @@ export const brillo = (color, tam, op = 1) => { const s = new T.Sprite(new T.Spr
 export const letrero = (txt, w = 512, h = 128, tinta = '#f6e7bf', fuente = 84, tipo = 'Grenze Gotisch') => lienzo(w, h, (c) => { c.font = `700 ${fuente}px "${tipo}",serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = tinta; c.fillText(txt, w / 2, h / 2 + 4, w - 30); });
 
 // Glifos propios para el muro de runas (trazos en una cuadrícula de 0 a 10)
-const GLIFOS = ['M5 2.500A2.500 2.500 0 1 0 5.010 2.500M5 0V.8M5 9.200V10M0 5H.8M9.200 5H10', 'M6.500 1A4.300 4.300 0 1 0 8.500 7A3.600 3.600 0 0 1 6.500 1Z', 'M5 1C7 4 8 5.500 8 6.500A3 3 0 0 1 2 6.500C2 5.500 3 4 5 1Z', 'M5 1.500L9 8.500H1Z', 'M1 4Q3 1.500 5 4T9 4M1 7.500Q3 5 5 7.500T9 7.500', 'M2 1H8L2 9H8Z', 'M1 5Q5 .5 9 5Q5 9.500 1 5ZM5 4V6', 'M5 9V4M5 4C1.500 4 2 1 2 1C5 1 5 4 5 4C5 4 5 1 8 1C8 1 8.500 4 5 4', 'M5 5.500A1 1 0 1 1 6 4.500A2.500 2.500 0 1 1 3 3.500A4 4 0 0 1 9 5'];
-const runaT = (i) => lienzo(128, 128, (c) => { c.scale(12.8, 12.8); c.lineWidth = 0.9; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.translate(1, 1); c.scale(0.8, 0.8); c.stroke(new Path2D(GLIFOS[i])); });
+export const GLIFOS = ['M5 2.500A2.500 2.500 0 1 0 5.010 2.500M5 0V.8M5 9.200V10M0 5H.8M9.200 5H10', 'M6.500 1A4.300 4.300 0 1 0 8.500 7A3.600 3.600 0 0 1 6.500 1Z', 'M5 1C7 4 8 5.500 8 6.500A3 3 0 0 1 2 6.500C2 5.500 3 4 5 1Z', 'M5 1.500L9 8.500H1Z', 'M1 4Q3 1.500 5 4T9 4M1 7.500Q3 5 5 7.500T9 7.500', 'M2 1H8L2 9H8Z', 'M1 5Q5 .5 9 5Q5 9.500 1 5ZM5 4V6', 'M5 9V4M5 4C1.500 4 2 1 2 1C5 1 5 4 5 4C5 4 5 1 8 1C8 1 8.500 4 5 4', 'M5 5.500A1 1 0 1 1 6 4.500A2.500 2.500 0 1 1 3 3.500A4 4 0 0 1 9 5'];
+export const runaT = (i) => lienzo(128, 128, (c) => { c.scale(12.8, 12.8); c.lineWidth = 0.9; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.translate(1, 1); c.scale(0.8, 0.8); c.stroke(new Path2D(GLIFOS[i])); });
 
 let matC; export function material() { if (matC) return matC; const tex = new T.Texture(); const im = new Image(); im.onload = () => { tex.image = im; tex.needsUpdate = true; }; im.src = TEX; tex.colorSpace = T.SRGBColorSpace; tex.flipY = false;
   return (matC = new T.MeshLambertMaterial({ map: tex })); }
@@ -175,7 +175,7 @@ export function creaManos(cam) {
   const luz = new T.PointLight('#ffe2c4', 1.6, 9, 1.6); luz.position.set(0, 0.5, -1.7); cam.add(luz);
   let lan = 0, esc = 0; const dir = [0, 0];
   return { punta, tunica: (c) => tela.color.set(c), ribete: (c) => { oro.color.set(c); oro.emissive.set(c).multiplyScalar(0.12); }, piel: tinta, lanza() { lan = 1; }, escuda() { esc = 1; }, sigue(x, y) { dir[0] = x; dir[1] = y; }, color(c) { hp.material.color.set(c); },
-    actualiza(t, dt, paso, asp, baja) { izq.visible = !baja; const bj = baja ? 0.14 : 0; lan = Math.max(0, lan - dt * 3.2); esc = Math.max(0, esc - dt * 0.9); const ab = Math.min(0.42, 0.2 + asp * 0.17), k = Math.sin(lan * P), e = Math.min(1, esc * 3), b = Math.sin(paso * P) * 0.018, r = Math.sin(t * 1.5) * 0.006;
+    actualiza(t, dt, paso, asp, baja) { izq.visible = !baja; const bj = 0.14 * baja; lan = Math.max(0, lan - dt * 3.2); esc = Math.max(0, esc - dt * 0.9); const ab = Math.min(0.42, 0.2 + asp * 0.17), k = Math.sin(lan * P), e = Math.min(1, esc * 3), b = Math.sin(paso * P) * 0.018, r = Math.sin(t * 1.5) * 0.006;
       der.position.set(ab + dir[0] * 0.13 - k * 0.08, -0.45 - bj + b + r + dir[1] * 0.1 + k * 0.07, -0.82 - k * 0.14); der.rotation.set(-0.72 - k * 0.45, 0.12 - dir[0] * 0.25, 0.26 - dir[0] * 0.3);
       izq.position.set(-ab - 0.02 + e * 0.12, -0.56 + b - r + e * 0.26, -0.82 - e * 0.1); izq.rotation.set(-0.55 + e * 0.35, -0.1, -0.24 + e * 0.1); luz.intensity = 1.6 + k * 7; hp.scale.setScalar(0.2 + k * 0.35 + Math.sin(t * 5) * 0.015); } };
 }

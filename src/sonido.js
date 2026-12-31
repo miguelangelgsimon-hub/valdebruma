@@ -13,6 +13,7 @@ export const son = {
   agua: () => { [420, 520, 640].forEach((f, i) => nota(f, 0.12, { f2: f * 1.3, v: 0.07, r: i * 0.07 })); }, runa: () => nota(392, 0.4, { t: 'triangle', v: 0.13 }),
   luz: (n) => nota([523, 587, 659, 784, 880, 988][n % 6], 0.16, { t: 'triangle', v: 0.07 }), hilo: () => [262, 392, 523, 494, 784].forEach((f, i) => nota(f, 1.6, { v: 0.08, r: i * 0.28 })),
   campana: (f = 220, v = 0.16) => { [[1, 1, 3.4], [2.01, 0.6, 2.4], [2.42, 0.45, 1.8], [3.02, 0.3, 1.2], [0.5, 0.5, 4]].forEach(([m, a, d]) => nota(f * m, d, { v: v * a })); }, borron: () => nota(180, 0.5, { t: 'triangle', f2: 95, v: 0.1 }),
+  tañe: (f, v = 0.14) => { nota(f, 1.3, { v }); nota(f * 2.01, 0.9, { v: v * 0.5 }); nota(f * 3.02, 0.5, { v: v * 0.22 }); nota(f / 2, 1.5, { t: 'triangle', v: v * 0.45 }); },
   exito: () => [392, 494, 587, 784].forEach((f, i) => nota(f, 0.6, { t: 'triangle', v: 0.13, r: i * 0.11 })), nivel: () => [330, 415, 494, 659, 831].forEach((f, i) => nota(f, 0.8, { t: 'triangle', v: 0.12, r: i * 0.09 })), puerta: () => { ruido(1.4, 120, 0.5, 60); nota(65, 1.4, { t: 'triangle', v: 0.2 }); }
 };
 function ambiente() { const g = ctx.createGain(); g.gain.value = 0.05; g.connect(sal); [110, 164.8, 220.5].forEach((f, i) => { const o = ctx.createOscillator(), l = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = f; l.frequency.value = 0.05 + i * 0.03; a.gain.value = 0.4; const b = ctx.createGain(); b.gain.value = 0.5; l.connect(a).connect(b.gain); o.connect(b).connect(g); o.start(); l.start(); });

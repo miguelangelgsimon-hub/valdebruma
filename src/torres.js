@@ -13,6 +13,9 @@ export const TORRES = {
     ['M14 14L42 32H58L86 14L82 52L50 86L18 52Z', '#ee8a3c'], ['M20 24L34 34L22 42ZM80 24L66 34L78 42Z', '#3a1c33'], ['M18 52L42 56L50 86ZM82 52L58 56L50 86Z', '#fff1da'], ['M30 46Q37 40 43 50Q36 52 30 46ZM70 46Q63 40 57 50Q64 52 70 46Z', '#2a1426'], ['M44 77H56L50 87Z', '#2a1426'], ['M50 30L54 36L50 42L46 36Z', '#ffe9a8']] }
 };
 export const CLAVES = Object.keys(TORRES);
+// La sexta torre. Va después de CLAVES a propósito: en la ceremonia nadie la recuerda todavía
+TORRES.alalumbre = { n: 'Alalumbre', animal: 'la polilla', lema: 'Lo que se cuenta no se pierde.', como: 'Gente de las otras cinco que se acuerda de los demás.', don: '', c: '#e9e2cf', c2: '#2f8a80', dib: [
+  ['M48 44C36 18 14 14 6 24C2 42 18 58 46 56Z', '#8fd9cf', '#1d5058', 2.5], ['M52 44C64 18 86 14 94 24C98 42 82 58 54 56Z', '#8fd9cf', '#1d5058', 2.5], ['M46 56C26 56 18 72 28 84C40 86 48 74 48 62Z', '#5fb8ae', '#1d5058', 2.5], ['M54 56C74 56 82 72 72 84C60 86 52 74 52 62Z', '#5fb8ae', '#1d5058', 2.5], ['M24 34A6 6 0 1 0 24.100 34M76 34A6 6 0 1 0 76.100 34', '#ffcf6a', '#1d5058', 2], ['M50 34C55 34 56 44 55 58C54 74 52 82 50 84C48 82 46 74 45 58C44 44 45 34 50 34Z', '#1d5058'], ['M48 35Q44 22 34 18M52 35Q56 22 66 18', 0, '#1d5058', 3]] };
 export const PREGUNTAS = [
   { q: 'Oyes un ruido en un pasillo oscuro. ¿Qué haces?', r: { ascuarriba: 'Voy a ver', aguamansa: 'Escucho en calma', vientoclaro: 'Investigo qué es', robledal: 'Aviso a mis amigos', nochealta: 'Me escondo y observo' } },
   { q: '¿Qué llevas en la mochila?', r: { ascuarriba: 'Una cerilla que nunca se apaga', aguamansa: 'Una concha que suena a mar', vientoclaro: 'Un mapa a medio dibujar', robledal: 'Merienda para todos', nochealta: 'Una llave sin cerradura' } },
