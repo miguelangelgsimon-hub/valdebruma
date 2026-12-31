@@ -1,0 +1,9 @@
+# El juego ya va construido en web/. Netlify solo lo sirve.
+[build]
+  publish = "web"
+  command = ""
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

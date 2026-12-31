@@ -1,0 +1,20 @@
+{
+  "name": "valdebruma",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "construye": "node scripts/02_construye.mjs",
+    "prueba": "node scripts/03_prueba.mjs logica && node scripts/03_prueba.mjs partida"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/grenze-gotisch": "5.3.1",
+    "esbuild": "0.25.0",
+    "three": "0.180.0"
+  },
+  "type": "module",
+  "private": true
+}

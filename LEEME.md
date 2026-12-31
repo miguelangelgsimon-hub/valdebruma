@@ -1,0 +1,37 @@
+# Valdebruma, prototipo de tres pantallas
+
+`Valdebruma.html` es el juego completo en un solo archivo. Es para móvil y funciona sin conexión. En ordenador se puede ver, con un aviso.
+
+## Reproducir
+- `npm install`
+- `node scripts/01_modelos.mjs <carpeta Assets de KayKit>`: solo si cambian los modelos (el resultado ya está en `recursos/modelos.json`).
+- `node scripts/01b_manos.mjs`: solo si cambia la pose de las manos.
+- `node scripts/02_construye.mjs`: genera `Valdebruma.html`.
+- `node scripts/03_prueba.mjs logica`, `partida` (pantalla 1), `portal` (pantalla 2) y `catedral` (pantalla 3). Las tres últimas necesitan Playwright (variable `PLAYWRIGHT` con su ruta). `cortes` comprueba que cerrar el juego en mal momento no deja la partida atascada.
+
+## Publicar
+- `node scripts/04_web.mjs` copia el juego a `web/` con icono, manifiesto y uso sin conexión (`iconos` al final los vuelve a dibujar).
+- Netlify sirve la carpeta `web/` (`netlify.toml`), sin construir nada. Cada cambio subido a `main` actualiza la web.
+- La partida se guarda en cada móvil, no en internet.
+
+## Licencias
+- Modelos 3D: KayKit Dungeon Remastered 1.0, de Kay Lousberg. CC0. https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+- Manos: malla `generic-hand` de WebXR Input Profiles 1.0.20 (npm `@webxr-input-profiles/assets`). MIT, © 2019 Amazon. Pose, uñas y sombreado: `scripts/01b_manos.mjs`.
+- Motor 3D: three.js 0.180.0. MIT.
+- Tipografías: Grenze Gotisch y Alegreya Sans. SIL Open Font License 1.1.
+- Torres (nombres, animales, colores, lemas y emblemas): propias, en `src/torres.js`.
+- Personajes, hechizos, runas, sonidos, mapa y textos: hechos para este juego. El retrato del personaje es un dibujo propio (`src/avatar.js`). No se usan nombres ni elementos de Harry Potter.
+
+## Lugares reales y ficción
+La Ciudadela, el Portal de Francia y la catedral (Pamplona), y el Paseo del Mercadal, el circo romano y la catedral (Calahorra) son lugares reales. El mapa es un dibujo propio, sin escala. La escuela y su historia son ficción.
+El Portal de Francia real tiene un puente levadizo que se baja cada 5 de enero. La plaza, las gárgolas, la forma de la muralla y las torres del fondo son una recreación libre.
+De la catedral de Pamplona se toman tres datos reales: el claustro gótico (siglos XIII y XIV), las dos torres de la fachada y la campana María, fundida en 1584 ([Cátedra de Patrimonio, Universidad de Navarra](https://www.unav.edu/web/catedra-patrimonio/itinerarios-visitas/catedral-pamplona/las-torres)). La planta, la puerta, el rosetón, las campanillas y el libro son inventados. La fachada real es neoclásica; aquí es gótica.
+
+## Historia y repetición
+Los doce hilos de memoria, las medallas y los puntos de cada una están en `src/historia.js`. No hay premios al azar, rachas diarias, avisos ni límites de tiempo para volver.
+
+## Hechizos como llaves
+Centella enciende y rompe, Égida protege y aparta la bruma, Escarcha duerme el agua y la piedra. Los obstáculos y los cerrojos están en `VELOS` (`src/main.js`) y su aspecto en `src/velos.js`. La escalera del campanario pide dos hechizos seguidos: Escarcha y después Centella. 
+
+## Dificultad del campanario (pantalla 3)
+Las rondas están en `RONDAS` (`src/logica.js`). Cada caída ralentiza la prueba un 8 %, hasta tres veces. La prueba `catedral` comprueba que sin hacer nada se pierde y que con un gesto cada 0,65 s se gana.
