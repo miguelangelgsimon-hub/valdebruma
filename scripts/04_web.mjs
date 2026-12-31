@@ -13,7 +13,7 @@ pon('<meta name="robots"', `<meta name="theme-color" content="#0d2024">
 <link rel="apple-touch-icon" href="icono-180.png">
 <meta name="robots"`);
 const fin = h.lastIndexOf('</body>'); if (fin < 0) throw new Error('Falta </body>');
-h = h.slice(0, fin) + "<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>\n" + h.slice(fin);
+h = h.slice(0, fin) + "<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});new MutationObserver((l,o)=>{if(document.getElementById('nl-badge-frame')){document.documentElement.classList.add('insignia');o.disconnect()}}).observe(document.body,{childList:true})</script>\n" + h.slice(fin);
 fs.writeFileSync(path.join(W, 'index.html'), h);
 fs.writeFileSync(path.join(W, 'LICENCIAS.txt'), `Valdebruma usa estos materiales de terceros.
 

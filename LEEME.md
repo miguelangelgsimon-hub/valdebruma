@@ -13,6 +13,7 @@
 - `node scripts/04_web.mjs` copia el juego a `web/` con icono, manifiesto y uso sin conexión (`iconos` al final los vuelve a dibujar).
 - Netlify sirve la carpeta `web/` (`netlify.toml`), sin construir nada. Cada cambio subido a `main` actualiza la web.
 - La partida se guarda en cada móvil, no en internet.
+- Dirección: https://valdebruma-w8dd.netlify.app. El plan gratuito de Netlify añade una insignia abajo a la derecha; si aparece, los controles suben para no quedar debajo (clase `insignia` en `src/estilo.css`).
 
 ## Licencias
 - Modelos 3D: KayKit Dungeon Remastered 1.0, de Kay Lousberg. CC0. https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
