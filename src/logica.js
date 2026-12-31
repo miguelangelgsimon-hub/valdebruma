@@ -186,3 +186,49 @@ export const VUELOS = [
 // Siempre queda un hueco: una chimenea tapa una franja, los banderines tapan media altura; el resto se pasa con un hechizo
 export const CIELO = { x: 4, y0: 1.6, y1: 6.4, medio: 1.75, corte: 4 };
 export const choca = (o, x, y) => (o.k === 'torre' ? Math.abs(x - o.x) < CIELO.medio : o.k === 'cuerda' ? (o.alta ? y > CIELO.corte - 0.1 : y < CIELO.corte + 0.1) : true);
+
+// ---------- Pantalla 5, enigma 1: los carros atascados. Hay que sacar el dorado por la derecha ----------
+// c: {l: largo, h: horizontal, f: fila o columna fija}; el estado es la posición de cada carro en su carril
+export const FILA = 2;
+const ocupa = (cs, e) => { const t = new Int8Array(36).fill(-1); cs.forEach((c, i) => { for (let k = 0; k < c.l; k++) t[c.h ? c.f * 6 + e[i] + k : (e[i] + k) * 6 + c.f] = i; }); return t; };
+export const recorrido = (cs, e, i) => { const t = ocupa(cs, e), c = cs[i], at = (p) => t[c.h ? c.f * 6 + p : p * 6 + c.f]; let a = e[i], b = e[i]; while (a > 0 && at(a - 1) < 0) a--; while (b + c.l < 6 && at(b + c.l) < 0) b++; return [a, b]; };
+export function resuelveCarros(cs, ini, tope = 9000) { const v = new Map([[ini.join(''), null]]); let q = [ini]; while (q.length) { const s = []; for (const e of q) { if (e[0] === 4) { const h = []; let k = e.join(''); while (v.get(k)) { const [a, i, p] = v.get(k); h.push([i, p]); k = a; } return h.reverse(); } for (let i = 0; i < cs.length; i++) { const [a, b] = recorrido(cs, e, i); for (let p = a; p <= b; p++) if (p !== e[i]) { const n = [...e]; n[i] = p; const k = n.join(''); if (!v.has(k)) { v.set(k, [e.join(''), i, p]); s.push(n); } } } } if (v.size > tope) return null; q = s; } return null; }
+export function nuevoCarros() { for (;;) { const cs = [{ l: 2, h: true, f: FILA }], e = [azar(2)], n = 8 + azar(3); for (let k = 0; k < 60 && cs.length < n; k++) { const c = { l: azar(3) ? 2 : 3, h: azar(2) === 0, f: azar(6) }, p = azar(7 - c.l); if (c.h && c.f === FILA) continue; const t = ocupa(cs, e); let ok = true; for (let i = 0; i < c.l; i++) if (t[c.h ? c.f * 6 + p + i : (p + i) * 6 + c.f] >= 0) ok = false; if (ok) { cs.push(c); e.push(p); } } if (cs.length < 8) continue; const s = resuelveCarros(cs, e, 2500); if (s && s.length >= 5 && s.length <= 9) return { cs, ini: e, min: s.length }; } }
+
+// ---------- Enigma 2: el mosaico. Los números dicen cuántas teselas seguidas lleva cada línea ----------
+export const DIBUJOS = [
+  { n: 'Una polilla con las alas abiertas.', d: ['##...##', '###.###', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'] },
+  { n: 'Una copa. Seguro que era para el que llegaba primero.', d: ['#######', '.#####.', '.#####.', '..###..', '...#...', '..###..', '.#####.'] },
+  { n: 'Una corona, para quien ganaba la carrera.', d: ['...#...', '#..#..#', '##.#.##', '#######', '#######', '#######', '.......'] },
+  { n: 'Una columna, de las que aguantan el techo. Menos mal.', d: ['#######', '.#####.', '..###..', '..###..', '..###..', '.#####.', '#######'] },
+  { n: 'Un pez. Se habrá colado por el canal.', d: ['.......', '..###.#', '.######', '#.####.', '.######', '..###.#', '.......'] },
+  { n: 'Un ánfora de aceite. Vacía desde hace dos mil años.', d: ['..###..', '...#...', '.#####.', '#.###.#', '..###..', '..###..', '...#...'] }];
+export const tramos = (l) => { const r = []; let n = 0; for (const x of l) { if (x === 1) n++; else if (n) { r.push(n); n = 0; } } if (n) r.push(n); return r.length ? r : [0]; };
+export const columna = (g, x) => [0, 1, 2, 3, 4, 5, 6].map((y) => g[y * 7 + x]), filaM = (g, y) => g.slice(y * 7, y * 7 + 7);
+const LINEAS = Array.from({ length: 128 }, (_, m) => [0, 1, 2, 3, 4, 5, 6].map((i) => m >> i & 1));
+// Avanza línea a línea, como lo haría una persona: solo marca lo que es seguro
+export function deduceMosaico(fs, cs, g = Array(49).fill(null)) { g = [...g]; for (let cam = true; cam;) { cam = false; for (let k = 0; k < 14; k++) { const id = (i) => (k < 7 ? k * 7 + i : i * 7 + k - 7), pi = (k < 7 ? fs[k] : cs[k - 7]).join(), op = LINEAS.filter((l) => tramos(l).join() === pi && l.every((x, i) => g[id(i)] === null || g[id(i)] === x)); if (!op.length) return null; for (let i = 0; i < 7; i++) if (g[id(i)] === null && op.every((l) => l[i] === op[0][i])) { g[id(i)] = op[0][i]; cam = true; } } } return g; }
+export function nuevoMosaico(primera) { const i = primera ? 0 : 1 + azar(DIBUJOS.length - 1), sol = DIBUJOS[i].d.join('').split('').map((x) => +(x === '#')); return { i, sol, fs: [0, 1, 2, 3, 4, 5, 6].map((y) => tramos(filaM(sol, y))), cs: [0, 1, 2, 3, 4, 5, 6].map((x) => tramos(columna(sol, x))) }; }
+
+// ---------- Enigma 3: el canal. Girar las piezas para que el agua llegue a las cinco fuentes ----------
+export const CAN = 5, FUENTE = 10; // el agua entra por la izquierda, en la fila de en medio
+const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // arriba, derecha, abajo, izquierda
+export const gira = (m) => (m << 1 | m >> 3) & 15;
+export function moja(p) { const v = new Set(), c = p[FUENTE] & 8 ? [FUENTE] : []; while (c.length) { const i = c.pop(); if (v.has(i)) continue; v.add(i); DIR.forEach(([dx, dy], d) => { const x = i % CAN + dx, y = Math.floor(i / CAN) + dy; if (!(p[i] & 1 << d) || x < 0 || y < 0 || x >= CAN || y >= CAN) return; const j = y * CAN + x; if (p[j] & 1 << (d + 2) % 4) c.push(j); }); } return v; }
+export function nuevoCanal() { for (;;) { const p = Array(CAN * CAN).fill(0), v = new Set([FUENTE]), pila = [FUENTE]; p[FUENTE] = 8; while (v.size < CAN * CAN) { const k = Math.random() < 0.72 ? pila.length - 1 : azar(pila.length), i = pila[k], op = DIR.map(([dx, dy], d) => { const x = i % CAN + dx, y = Math.floor(i / CAN) + dy; return x < 0 || y < 0 || x >= CAN || y >= CAN || v.has(y * CAN + x) ? null : [d, y * CAN + x]; }).filter(Boolean); if (!op.length) { pila.splice(k, 1); continue; } const [d, j] = op[azar(op.length)]; p[i] |= 1 << d; p[j] |= 1 << (d + 2) % 4; v.add(j); pila.push(j); }
+  const una = (m) => [1, 2, 4, 8].includes(m), fu = p.map((m, i) => (una(m) ? i : -1)).filter((i) => i >= 0); if (fu.length !== 5 || p.includes(15)) continue; const ini = p.map((m) => { for (let k = azar(4); k > 0; k--) m = gira(m); return m; }), w = moja(ini); if (fu.some((i) => w.has(i)) || ini.filter((m, i) => m !== p[i]).length < 14) continue; return { sol: p, ini, fu }; } }
+
+// ---------- Cerrojo del circo: cuatro signos, uno se repite ----------
+export const CUATROS = []; for (const a of HZ) for (const b of HZ) for (const c of HZ) for (const d of HZ) if (new Set([a, b, c, d]).size === 3) CUATROS.push([a, b, c, d]);
+const RC = [{ t: 'Los dos iguales van seguidos.', f: (o) => o.some((x, i) => i && x === o[i - 1]) }, { t: 'Los dos iguales no se tocan.', f: (o) => !o.some((x, i) => i && x === o[i - 1]) }, { t: 'Empieza y acaba igual.', f: (o) => o[0] === o[3] }];
+for (const a of HZ) { RC.push({ t: `${may(LOQUE[a])} va dos veces.`, f: (o) => o.filter((x) => x === a).length === 2 }, { t: `Empieza por ${LOQUE[a]}.`, f: (o) => o[0] === a }, { t: `Acaba con ${LOQUE[a]}.`, f: (o) => o[3] === a }, { t: `${may(LOQUE[a])} no va al principio.`, f: (o) => o[0] !== a }); }
+export const cuadran = (rs) => CUATROS.filter((o) => rs.every((r) => r.f(o)));
+export function nuevoCerrojo5() { for (;;) { const rs = baraja(RC).slice(0, 3), o = cuadran(rs); if (o.length === 1 && rs.every((r) => cuadran(rs.filter((x) => x !== r)).length > 1)) return { orden: o[0], reglas: rs, texto: `Son cuatro signos: uno se repite. ${rs.map((r) => r.t).join(' ')}` }; } }
+
+// ---------- El Olvido ----------
+export const CARAS = [
+  { t: 'Caras robadas', txt: 'El Olvido te lanza las caras que ha robado. Cada una lleva <b>signos</b>: dibújalos en orden, de izquierda a derecha, y se romperá. Tres caras rotas encienden una <b>torre</b>. Tócala y vendrá a ayudarte.', meta: 9, largo: [1, 2], junto: 2, dura: 7, nace: 1.2, carga: 3 },
+  { t: 'Lo que se borra', txt: 'Ahora borra los signos poco después de enseñarlos. <b>Míralos bien y recuérdalos.</b> Si dudas, falla una vez: volverán a verse un momento.', meta: 10, largo: [2, 3], junto: 2, dura: 10, nace: 1.4, borra: 2.4, carga: 3 },
+  { t: 'Las cinco torres', txt: 'Tus hechizos no le hacen daño. Nadie le ha ganado en solitario. Rompe caras para encender las torres y <b>llámalas a las cinco</b>: a ellas no puede hacer que te olviden.', meta: 5, largo: [2, 2], junto: 3, dura: 11, nace: 1.2, borra: 3, carga: 3 }];
+export const seriesDe = (n) => { const r = []; while (r.length < n) { const k = HZ[azar(3)]; if (k !== r[r.length - 1]) r.push(k); } return r; };
+export const vecinas5 = (i) => DIR.map(([dx, dy]) => [i % CAN + dx, Math.floor(i / CAN) + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < CAN && y < CAN).map(([x, y]) => y * CAN + x);

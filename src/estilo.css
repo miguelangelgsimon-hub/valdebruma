@@ -68,3 +68,11 @@ input{-webkit-user-select:text;user-select:text}
 .luz #objetivo,.luz #botones button{box-shadow:0 0 0 3px #ffd27a,0 0 22px #ffd27a}
 @media(max-height:480px){#tuto{top:62px;left:14px;right:auto;width:min(330px,46vw);padding:10px 14px}#tuto p{font-size:16px}#tuto h3{font-size:21px}#tuto>svg{height:34px}#guia{left:auto;right:4vw;transform:none;width:44vw;bottom:8px}}
 #tuto .fila{display:flex;gap:8px;align-items:center}#tSalta{background:none;border:0;padding:10px 6px;min-height:44px;font:inherit;font-size:16px;color:#6d5a48;text-decoration:underline}#tuto .pral+#tSalta{margin-left:6px}.aprende #botones{pointer-events:none}
+/* Pantalla 5 */
+#carros,#canal{display:block;width:100%;max-width:340px;margin:auto;touch-action:none}#carros g{cursor:grab}#canal{touch-action:manipulation}
+.mos{display:grid;grid-template-columns:46px repeat(7,minmax(0,40px));gap:3px;justify-content:center}.mos b{font:700 16px/1.05 var(--l,inherit);display:flex;align-items:center;justify-content:flex-end;padding-right:5px;white-space:pre}.mos b:nth-child(-n+8){flex-direction:column;justify-content:center;text-align:center;padding:0 0 2px;display:grid;place-items:end center}.mos .ya{opacity:.35}#caja .mos button{aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:6px;background:#fffaf0;border:1.5px solid #b79a6a;width:100%}#caja .mos .si{background:#2f7f86;border-color:#1d4f55}#caja .mos .no{background:#ead9b0 linear-gradient(45deg,#0000 46%,#b79a6a 46% 54%,#0000 54%)}#caja .mos .fijo{box-shadow:inset 0 0 0 2px #e4592a}
+#torres{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + var(--pie,0px));display:flex;gap:7px}#torres button{width:52px;height:52px;padding:0;border:0;border-radius:50%;background:none;opacity:.38;filter:grayscale(.85);touch-action:none}#torres svg{display:block;width:100%}#torres .luz{opacity:1;filter:none;animation:late 1s ease-in-out infinite}#torres .fin{opacity:.85;filter:none;box-shadow:0 0 0 3px #8ff0d0}@keyframes late{50%{transform:scale(1.13);box-shadow:0 0 18px 5px #ffe9a8}}
+@media(max-height:480px){#torres{left:12px;transform:none;bottom:14px;gap:4px}#torres button{width:40px;height:40px}}
+body.asalto #aviso{top:auto;bottom:calc(172px + var(--pie,0px))}
+@media(max-height:480px){body.asalto #aviso{bottom:96px}}
+@media(max-width:380px){#nivel .tn{display:none}}

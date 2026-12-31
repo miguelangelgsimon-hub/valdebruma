@@ -1,4 +1,4 @@
-# Valdebruma, prototipo de cuatro pantallas
+# Valdebruma, prototipo de cinco pantallas
 
 `Valdebruma.html` es el juego completo en un solo archivo. Es para móvil y funciona sin conexión. En ordenador se puede ver, con un aviso.
 
@@ -7,7 +7,7 @@
 - `node scripts/01_modelos.mjs <carpeta Assets de KayKit>`: solo si cambian los modelos (el resultado ya está en `recursos/modelos.json`).
 - `node scripts/01b_manos.mjs`: solo si cambia la pose de las manos.
 - `node scripts/02_construye.mjs`: genera `Valdebruma.html`.
-- `node scripts/03_prueba.mjs logica`, `partida` (pantalla 1), `portal` (pantalla 2), `catedral` (pantalla 3) y `mercadal` (pantalla 4; con `dif` al final mide la dificultad del vuelo). Las cuatro últimas necesitan Playwright (variable `PLAYWRIGHT` con su ruta). `cortes` comprueba que cerrar el juego en mal momento no deja la partida atascada.
+- `node scripts/03_prueba.mjs logica`, `partida` (pantalla 1), `portal` (pantalla 2), `catedral` (pantalla 3) y `mercadal` (pantalla 4) y `circo` (pantalla 5). Con `dif` al final, las dos últimas miden la dificultad de su prueba de acción. Todas menos `logica` necesitan Playwright (variable `PLAYWRIGHT` con su ruta). `cortes` comprueba que cerrar el juego en mal momento no deja la partida atascada.
 
 ## Publicar
 - `node scripts/04_web.mjs` copia el juego a `web/` con icono, manifiesto y uso sin conexión (`iconos` al final los vuelve a dibujar).
@@ -30,17 +30,22 @@ De la catedral de Pamplona se toman tres datos reales: el claustro gótico (sigl
 
 Del Mercadal de Calahorra se toma un dato real: el paseo está sobre el antiguo circo romano ([NueveCuatroUno, 14-3-2026](https://nuevecuatrouno.com/2026/03/14/calahorra-antiguo-circo-romano-calle-paletillas/); consultado solo a través del resumen del buscador). El mercado nocturno, los puestos, las fachadas, el arco y el tendero son inventados.
 
+Del circo romano se toman dos datos reales: que estuvo donde hoy está el paseo y que se conserva un canal de desagüe ([Ayuntamiento de Calahorra, material didáctico](https://calahorra.es/wp-content/uploads/3.Historia-Antigua-Ninos-Calahorra.pdf); consultado solo a través del resumen del buscador). La arena, las gradas, la tribuna, el mosaico y la Puerta del Triunfo son inventados: del circo real quedan pocos restos. Que el canal llegue a la catedral también es ficción.
+
 ## Tutorial
 Sale en la primera partida, después de elegir torre. Se aprende haciendo: mirar, andar, dibujar una línea y un círculo; después, tres avisos. Se puede saltar y repetir desde el grimorio. Los pasos están en `src/tutorial.js`.
 
 ## Historia y repetición
-Los dieciséis hilos de memoria, las medallas y los puntos de cada una están en `src/historia.js`. No hay premios al azar, rachas diarias, avisos ni límites de tiempo para volver.
+Los veinte hilos de memoria, las medallas y los puntos de cada una están en `src/historia.js`. No hay premios al azar, rachas diarias, avisos ni límites de tiempo para volver.
 
 ## Hechizos como llaves
-Centella enciende y rompe, Égida protege y aparta la bruma, Escarcha duerme el agua y la piedra. Los obstáculos y los cerrojos están en `VELOS` (`src/main.js`) y su aspecto en `src/velos.js`. La escalera del campanario pide dos hechizos seguidos: Escarcha y después Centella. La jaula del Tejebruma, otros dos: Égida y después Centella.
+Centella enciende y rompe, Égida protege y aparta la bruma, Escarcha duerme el agua y la piedra. Los obstáculos y los cerrojos están en `VELOS` (`src/main.js`) y su aspecto en `src/velos.js`. La escalera del campanario pide dos hechizos seguidos: Escarcha y después Centella. La jaula del Tejebruma, otros dos: Égida y después Centella. La tribuna del Olvido, los tres: Escarcha, Égida y Centella.
 
 ## Dificultad del campanario (pantalla 3)
 Las rondas están en `RONDAS` (`src/logica.js`). Cada caída ralentiza la prueba un 8 %, hasta tres veces. La prueba `catedral` comprueba que sin hacer nada se pierde y que con un gesto cada 0,65 s se gana.
 
 ## Dificultad del vuelo (pantalla 4)
 Los vuelos están en `VUELOS` (`src/logica.js`). Cada caída lo ralentiza un 8 %, hasta tres veces. Medido con un jugador automático, 12 intentos por vuelo: con un gesto cada 0,65 s gana los 36; con uno cada 0,9 s y un 15 % de despistes, también los 36; con uno cada 1,1 s y un 15 % de despistes, 11, 6 y 7 de 12 al primer intento.
+
+## Dificultad del combate con el Olvido (pantalla 5)
+Los asaltos están en `CARAS` (`src/logica.js`). Cada caída lo ralentiza un 8 %, hasta tres veces, y un signo equivocado bloquea la varita un segundo. Medido con un jugador automático que recuerda siempre los signos, 12 intentos por asalto: con un gesto cada 1,1 s o cada 1,4 s, y un 15 % o un 20 % de despistes, gana todos; con uno cada 1,8 s y un 10 % de despistes, 11, 10 y 8 de 12. Lanzando signos al azar cada 0,5 s gana 12, 2 y 8 de 12.
