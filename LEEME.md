@@ -1,4 +1,4 @@
-# Valdebruma, prototipo de tres pantallas
+# Valdebruma, prototipo de cuatro pantallas
 
 `Valdebruma.html` es el juego completo en un solo archivo. Es para móvil y funciona sin conexión. En ordenador se puede ver, con un aviso.
 
@@ -7,7 +7,7 @@
 - `node scripts/01_modelos.mjs <carpeta Assets de KayKit>`: solo si cambian los modelos (el resultado ya está en `recursos/modelos.json`).
 - `node scripts/01b_manos.mjs`: solo si cambia la pose de las manos.
 - `node scripts/02_construye.mjs`: genera `Valdebruma.html`.
-- `node scripts/03_prueba.mjs logica`, `partida` (pantalla 1), `portal` (pantalla 2) y `catedral` (pantalla 3). Las tres últimas necesitan Playwright (variable `PLAYWRIGHT` con su ruta). `cortes` comprueba que cerrar el juego en mal momento no deja la partida atascada.
+- `node scripts/03_prueba.mjs logica`, `partida` (pantalla 1), `portal` (pantalla 2), `catedral` (pantalla 3) y `mercadal` (pantalla 4; con `dif` al final mide la dificultad del vuelo). Las cuatro últimas necesitan Playwright (variable `PLAYWRIGHT` con su ruta). `cortes` comprueba que cerrar el juego en mal momento no deja la partida atascada.
 
 ## Publicar
 - `node scripts/04_web.mjs` copia el juego a `web/` con icono, manifiesto y uso sin conexión (`iconos` al final los vuelve a dibujar).
@@ -28,11 +28,19 @@ La Ciudadela, el Portal de Francia y la catedral (Pamplona), y el Paseo del Merc
 El Portal de Francia real tiene un puente levadizo que se baja cada 5 de enero. La plaza, las gárgolas, la forma de la muralla y las torres del fondo son una recreación libre.
 De la catedral de Pamplona se toman tres datos reales: el claustro gótico (siglos XIII y XIV), las dos torres de la fachada y la campana María, fundida en 1584 ([Cátedra de Patrimonio, Universidad de Navarra](https://www.unav.edu/web/catedra-patrimonio/itinerarios-visitas/catedral-pamplona/las-torres)). La planta, la puerta, el rosetón, las campanillas y el libro son inventados. La fachada real es neoclásica; aquí es gótica.
 
+Del Mercadal de Calahorra se toma un dato real: el paseo está sobre el antiguo circo romano ([NueveCuatroUno, 14-3-2026](https://nuevecuatrouno.com/2026/03/14/calahorra-antiguo-circo-romano-calle-paletillas/); consultado solo a través del resumen del buscador). El mercado nocturno, los puestos, las fachadas, el arco y el tendero son inventados.
+
+## Tutorial
+Sale en la primera partida, después de elegir torre. Se aprende haciendo: mirar, andar, dibujar una línea y un círculo; después, tres avisos. Se puede saltar y repetir desde el grimorio. Los pasos están en `src/tutorial.js`.
+
 ## Historia y repetición
-Los doce hilos de memoria, las medallas y los puntos de cada una están en `src/historia.js`. No hay premios al azar, rachas diarias, avisos ni límites de tiempo para volver.
+Los dieciséis hilos de memoria, las medallas y los puntos de cada una están en `src/historia.js`. No hay premios al azar, rachas diarias, avisos ni límites de tiempo para volver.
 
 ## Hechizos como llaves
-Centella enciende y rompe, Égida protege y aparta la bruma, Escarcha duerme el agua y la piedra. Los obstáculos y los cerrojos están en `VELOS` (`src/main.js`) y su aspecto en `src/velos.js`. La escalera del campanario pide dos hechizos seguidos: Escarcha y después Centella. 
+Centella enciende y rompe, Égida protege y aparta la bruma, Escarcha duerme el agua y la piedra. Los obstáculos y los cerrojos están en `VELOS` (`src/main.js`) y su aspecto en `src/velos.js`. La escalera del campanario pide dos hechizos seguidos: Escarcha y después Centella. La jaula del Tejebruma, otros dos: Égida y después Centella.
 
 ## Dificultad del campanario (pantalla 3)
 Las rondas están en `RONDAS` (`src/logica.js`). Cada caída ralentiza la prueba un 8 %, hasta tres veces. La prueba `catedral` comprueba que sin hacer nada se pierde y que con un gesto cada 0,65 s se gana.
+
+## Dificultad del vuelo (pantalla 4)
+Los vuelos están en `VUELOS` (`src/logica.js`). Cada caída lo ralentiza un 8 %, hasta tres veces. Medido con un jugador automático, 12 intentos por vuelo: con un gesto cada 0,65 s gana los 36; con uno cada 0,9 s y un 15 % de despistes, también los 36; con uno cada 1,1 s y un 15 % de despistes, 11, 6 y 7 de 12 al primer intento.

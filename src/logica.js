@@ -151,3 +151,38 @@ export const RONDAS = [
   { t: 'Los nombres que huyen', txt: 'Cada toque borra un nombre de la escuela. <b>Toca los nombres</b> antes de que se apaguen. Cuando la campana brille en violeta, dibuja un círculo: el golpe de sonido viene hacia ti.', meta: 8, nace: 1.7, dura: 5.4, toque: 6, borron: 0 },
   { t: 'Los borrones', txt: 'El Olvido manda borrones de tinta que se pegan a los nombres. No podrás salvarlos hasta que lances Centella contra el borrón.', meta: 11, nace: 1.65, dura: 6.2, toque: 5.4, borron: 5 },
   { t: 'La campana María', txt: 'La más grande no para de sonar. Congélala con una V y tendrás un respiro. Y atención al último nombre: lo conoces muy bien.', meta: 14, nace: 1.65, dura: 6.6, toque: 3, borron: 6 }];
+
+// ---------- Pantalla 4, enigma 1: el trueque. Cinco cambios posibles y un tarro que conseguir ----------
+export const COSAS = ['botón', 'manzana', 'pluma', 'vela', 'tarro'];
+export const puede = (e, t) => t.d.every((n, i) => e[i] >= n), cambia = (e, t) => e.map((n, i) => n - t.d[i] + t.r[i]);
+export function resuelveTrueque(ini, ts, tope = 9) { const v = new Set([ini.join()]); let c = [[ini, []]]; while (c.length) { const s = []; for (const [e, h] of c) { if (e[4]) return h; ts.forEach((t, i) => { if (!puede(e, t)) return; const n = cambia(e, t), k = n.join(); if (v.has(k) || n.reduce((a, b) => a + b) > tope) return; v.add(k); s.push([n, [...h, i]]); }); } c = s; } return null; }
+export function nuevoTrueque() { const uno = (i, n) => [0, 1, 2, 3, 4].map((k) => (k === i ? n : 0)), mas = (a, b) => a.map((x, i) => x + b[i]); for (;;) { const [a, b, c, d] = baraja([0, 1, 2, 3]), n = () => 1 + azar(2);
+  const ts = [{ d: uno(a, n()), r: uno(b, n()) }, { d: uno(b, n()), r: uno(c, n()) }, { d: mas(uno(a, 1), uno(b, 1)), r: uno(d, n()) }, { d: uno(azar(2) ? c : d, n()), r: uno(azar(2) ? a : b, n()) }, { d: mas(uno(c, n()), uno(d, n())), r: uno(4, 1) }], ini = uno(a, 3 + azar(3)); if (ts.some((t) => t.d.join() === t.r.join())) continue;
+  const s = resuelveTrueque(ini, ts); if (!s || s.length < 4 || s.length > 6 || new Set(s).size < 4) continue; const o = baraja([0, 1, 2, 3]), q = o.map((i) => ts[i]).concat(ts[4]); return { ini, ts: q, min: s.length }; } }
+
+// ---------- Enigma 2: los faroles. Unir cada pareja sin que se crucen los cables ----------
+export const LADO = 6, vecinas = (i) => { const x = i % LADO, r = []; if (x) r.push(i - 1); if (x < LADO - 1) r.push(i + 1); if (i >= LADO) r.push(i - LADO); if (i < LADO * (LADO - 1)) r.push(i + LADO); return r; };
+export function nuevoFaroles() { let p = Array.from({ length: LADO * LADO }, (_, i) => { const y = Math.floor(i / LADO), x = i % LADO; return y * LADO + (y % 2 ? LADO - 1 - x : x); }); for (;;) { for (let k = 0; k < 260; k++) { if (azar(2)) p.reverse(); const v = baraja(vecinas(p[0]).filter((x) => x !== p[1]))[0], i = p.indexOf(v); p = [...p.slice(0, i).reverse(), ...p.slice(i)]; }
+  const cor = baraja([...Array(LADO * LADO - 9).keys()].map((x) => x + 5)).slice(0, 4).sort((a, b) => a - b), tr = [0, ...cor, LADO * LADO].map((a, i, l) => p.slice(a, l[i + 1])).slice(0, 5); if (tr.every((s) => s.length >= 4 && !vecinas(s[0]).includes(s[s.length - 1]))) return { sol: tr, par: tr.map((s) => [s[0], s[s.length - 1]]) }; } }
+export const unido = (c, par) => c.length > 1 && par.includes(c[0]) && par.includes(c[c.length - 1]) && c[0] !== c[c.length - 1];
+export const farolesBien = (z, cs) => { const us = cs.flat(); return new Set(us).size === us.length && cs.every((c, i) => unido(c, z.par[i]) && c.every((x, k) => !k || vecinas(x).includes(c[k - 1]))) && z.par.every((q, i) => q.every((x) => cs[i].includes(x))); };
+
+// ---------- Enigma 3: las doce máscaras. Cuatro pistas dejan una sola ----------
+const TONO = ['roja', 'azul', 'dorada'], PM = [];
+TONO.forEach((n, i) => { PM.push({ t: `No es ${n}.`, f: (m) => m.c !== i }, { t: `Si es ${n}, sonríe.`, f: (m) => m.c !== i || m.r }, { t: `Si es ${n}, lleva plumas.`, f: (m) => m.c !== i || m.f }, { t: `Si sonríe, no es ${n}.`, f: (m) => !m.r || m.c !== i }); });
+PM.push({ t: 'Lleva pico o plumas, pero no las dos cosas.', f: (m) => m.p !== m.f }, { t: 'Si lleva pico, también lleva plumas.', f: (m) => !m.p || m.f }, { t: 'Si está triste, no lleva pico.', f: (m) => m.r || !m.p }, { t: 'Si sonríe, lleva pico.', f: (m) => !m.r || m.p }, { t: 'Si lleva plumas, está triste.', f: (m) => !m.f || !m.r }, { t: 'No tiene pico.', f: (m) => !m.p }, { t: 'Lleva plumas.', f: (m) => m.f }, { t: 'No sonríe.', f: (m) => !m.r });
+export function nuevoMascaras() { const t = []; for (let c = 0; c < 3; c++) for (const p of [true, false]) for (const f of [true, false]) for (const r of [true, false]) t.push({ c, p, f, r }); for (;;) { const ms = baraja(t).slice(0, 12), s = azar(12), ps = baraja(PM.filter((q) => q.f(ms[s]))).slice(0, 4), n = (l) => ms.filter((m) => l.every((q) => q.f(m))).length; if (ps.length === 4 && n(ps) === 1 && ps.every((q) => n(ps.filter((x) => x !== q)) > 1)) return { ms, sol: s, ps }; } }
+
+// ---------- Cerrojo del Mercadal: tres frases y solo una es verdad ----------
+const CORTAS = REGLAS.filter((r) => !/justo/.test(r.t));
+export const unaVerdad = (rs) => ORD.filter((o) => rs.filter((r) => r.f(o)).length === 1);
+export function nuevoCerrojo4() { for (;;) { const rs = baraja(CORTAS).slice(0, 3), o = unaVerdad(rs); if (o.length === 1) return { orden: o[0], reglas: rs, texto: `Solo una frase es verdad. ${rs.map((r) => r.t).join(' ')}` }; } }
+
+// ---------- Vuelos sobre el mercado ----------
+export const VUELOS = [
+  { t: 'Los tarros perdidos', txt: 'Arrastra el dedo para guiar al Tejebruma. <b>Atraviesa los tarros</b> para salvar los recuerdos que llevan dentro. Esquiva chimeneas y banderines.', meta: 9, vel: 9.5, sep: 2.3, cosas: ['torre', 'cuerda'] },
+  { t: 'Las urracas', txt: 'Las urracas del tendero se llevan los tarros. Pulsa Centella y los soltarán. Cuando veas bruma delante, pulsa Égida antes de entrar.', meta: 12, vel: 10.5, sep: 2.15, cosas: ['torre', 'cuerda', 'niebla'], urraca: 5 },
+  { t: 'Tormenta en el Mercadal', txt: 'El tendero ha soltado una tormenta. Pulsa Escarcha para helar las cortinas de agua. Y no sueltes el dedo: hoy vuelas de verdad.', meta: 15, vel: 11.5, sep: 2.1, cosas: ['torre', 'cuerda', 'niebla', 'agua'], urraca: 5.5 }];
+// Siempre queda un hueco: una chimenea tapa una franja, los banderines tapan media altura; el resto se pasa con un hechizo
+export const CIELO = { x: 4, y0: 1.6, y1: 6.4, medio: 1.75, corte: 4 };
+export const choca = (o, x, y) => (o.k === 'torre' ? Math.abs(x - o.x) < CIELO.medio : o.k === 'cuerda' ? (o.alta ? y > CIELO.corte - 0.1 : y < CIELO.corte + 0.1) : true);
